@@ -1,0 +1,5 @@
+# Windows-only project: CRLF in the working tree. cmd.exe misreads batch files with LF endings.
+* text=auto eol=crlf
+
+# The guide is documentation, not code, in GitHub's language statistics.
+guide.html linguist-documentation

@@ -1,0 +1,10 @@
+# Runtime data (this folder is also the install location)
+state.json
+settings.json
+spotlight.log
+spotlight.log.old
+*.tmp
+.staging/
+
+# Build output
+dist/

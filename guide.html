@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="SpotlightSync keeps Windows Spotlight photos changing every day on the lock screen and the desktop. Install, commands, modes, updates and troubleshooting.">
+<title>SpotlightSync guide</title>
+<style>
+  /* Microsoft Fluent 2: webLightTheme and webDarkTheme tokens (@fluentui/tokens), Body 2 / Subtitle 1 / Title 2 type ramp. */
+  :root { --bg: #fafafa; --card: #ffffff; --code: #f5f5f5; --fg: #242424; --muted: #616161; --line: #e0e0e0;
+    --control: #d1d1d1; --control-hover: #c7c7c7; --accent: #115ea3; --accent-hover: #0f548c; --ok: #0e700e; --focus: #000000; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1f1f1f; --card: #292929; --code: #141414; --fg: #ffffff; --muted: #adadad; --line: #525252;
+      --control: #666666; --control-hover: #757575; --accent: #479ef5; --accent-hover: #62abf5; --ok: #54b054; --focus: #ffffff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 400 1rem/1.375 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 2.25rem; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  h2 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; margin: 36px 0 12px; }
+  p, li { max-width: 72ch; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; background: var(--card); border: 1px solid var(--line); font-size: .875rem; line-height: 1.25rem; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; }
+  code { font-family: Consolas, 'Courier New', Courier, monospace; font-size: .875em; background: var(--code); padding: 1px 4px; border-radius: 2px; }
+  pre { background: var(--code); border: 1px solid var(--line); padding: 12px; border-radius: 4px; overflow-x: auto;
+    font: .875rem/1.25rem Consolas, 'Courier New', Courier, monospace; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .code { position: relative; }
+  .code pre { padding-right: 48px; }
+  .copy { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 32px; height: 32px;
+    padding: 0; border: 1px solid var(--control); border-radius: 4px; background: var(--card); color: var(--fg); cursor: pointer; }
+  .copy:hover { border-color: var(--control-hover); }
+  .copy:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .copy.done { color: var(--ok); border-color: var(--ok); }
+  .copy svg { width: 16px; height: 16px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  a { color: var(--accent); }
+  a:hover { color: var(--accent-hover); }
+  a:focus-visible { outline: 2px solid var(--focus); border-radius: 2px; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SpotlightSync</h1>
+  <p class="sub">A new Windows Spotlight photo every day on the lock screen and on the desktop.</p>
+
+  <h2>Install</h2>
+  <p>Open PowerShell and paste:</p>
+  <pre><code>irm https://github.com/nebu0/SpotlightSync/releases/latest/download/install.ps1 | iex</code></pre>
+  <p>Or download <code>SpotlightSync.zip</code> from the
+  <a href="https://github.com/nebu0/SpotlightSync/releases/latest">latest release</a>, extract it and double-click
+  <code>Install.cmd</code>. No administrator rights are needed. The installer:</p>
+  <ul>
+    <li>copies the program to <code>%LOCALAPPDATA%\SpotlightSync</code>;</li>
+    <li>adds <code>%LOCALAPPDATA%\SpotlightSync\bin</code> to your user <code>PATH</code>, so the <code>spotlight</code>
+      command works in any new terminal;</li>
+    <li>creates a scheduled task that runs at sign-in, at unlock and at 00:05;</li>
+    <li>applies today's photos.</li>
+  </ul>
+  <p>A first install sets the mode to <code>daily</code> (see <a href="#mode">Mode</a>) and turns on
+  <a href="#updates">automatic updates</a>. Running the installer again, for example to upgrade, keeps your photos,
+  your mode and your update setting.</p>
+
+  <h2>Screens</h2>
+  <div class="wrap"><table>
+    <thead><tr><th><code>--surface</code></th><th>Screen</th><th>Photos</th></tr></thead>
+    <tbody>
+    <tr><td><code>lock</code></td><td>Lock screen, shown when the PC is locked and at sign-in</td><td>Full HD (1920&times;1080), with its place</td></tr>
+    <tr><td><code>desktop</code></td><td>Desktop background</td><td>4K (3840&times;2160), with a title and a place</td></tr>
+    <tr><td><code>all</code> (default)</td><td>Both</td><td>Each screen gets its own photo, from its own Microsoft feed</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Commands</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Command</th><th>Effect</th></tr></thead>
+    <tbody>
+    <tr><td><code>spotlight</code></td><td>Applies today's photos if not done yet. This is what the scheduled task runs.</td></tr>
+    <tr><td><code>spotlight next</code></td><td>Gets a new photo now.</td></tr>
+    <tr><td><code>spotlight status</code></td><td>Shows the mode, the update setting, the scheduled task and the current photo of each screen.</td></tr>
+    <tr><td><code>spotlight mode</code> [<code>daily</code>|<code>respect</code>]</td><td>Shows or changes the mode (see below).</td></tr>
+    <tr><td><code>spotlight update</code> [<code>auto</code>|<code>manual</code>]</td><td>Installs the latest release now, or turns weekly updates on or off.</td></tr>
+    <tr><td><code>spotlight uninstall</code></td><td>Removes the scheduled task and the command. Photos are kept.</td></tr>
+    <tr><td><code>spotlight log</code></td><td>Shows the latest log entries.</td></tr>
+    <tr><td><code>spotlight version</code></td><td>Shows the installed version.</td></tr>
+    <tr><td><code>spotlight help</code></td><td>Lists every command and option.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="wrap"><table>
+    <thead><tr><th>Option</th><th>Effect</th></tr></thead>
+    <tbody>
+    <tr><td><code>-s</code>, <code>--surface</code> <code>lock</code>|<code>desktop</code>|<code>all</code></td><td>Acts on one screen only.</td></tr>
+    <tr><td><code>-n</code>, <code>--dry-run</code></td><td>Shows what would happen without changing anything.</td></tr>
+    <tr><td><code>--json</code></td><td>Machine-readable output for <code>status</code> and <code>version</code>.</td></tr>
+    <tr><td><code>--lines</code> <code>n</code></td><td>With <code>log</code>: number of entries to show (20 by default).</td></tr>
+    <tr><td><code>--purge</code></td><td>With <code>uninstall</code>: also deletes settings, state and log.</td></tr>
+    </tbody>
+  </table></div>
+  <pre><code>spotlight next --surface desktop
+spotlight status</code></pre>
+
+  <h2 id="mode">Mode</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Mode</th><th>When you pick another picture, a slideshow or a color in Settings</th></tr></thead>
+    <tbody>
+    <tr><td><code>daily</code> (set by the installer)</td><td>Your choice stays for the rest of the day.
+      The next day, a new photo replaces it.</td></tr>
+    <tr><td><code>respect</code></td><td>SpotlightSync pauses on that screen until you run <code>spotlight next</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Group policies and energy saver are honored in both modes.</p>
+
+  <h2 id="updates">Updates</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Setting</th><th>Effect</th></tr></thead>
+    <tbody>
+    <tr><td><code>auto</code> (set by the installer)</td><td>Once a week, the scheduled run checks GitHub for a new release and
+      installs it in the background. The next time you use <code>spotlight</code>, a gray line tells you the new version.</td></tr>
+    <tr><td><code>manual</code></td><td>Nothing is checked. Run <code>spotlight update</code> when you want the latest release.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Updates are skipped when offline, roaming or on a metered connection. <code>spotlight status</code> shows the
+  setting and the date of the last check.</p>
+
+  <h2>Files</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>What</th><th>Where</th></tr></thead>
+    <tbody>
+    <tr><td>Lock screen photos</td><td><code>Pictures\Spotlight\Lock screen</code></td></tr>
+    <tr><td>Desktop photos</td><td><code>Pictures\Spotlight\Desktop</code></td></tr>
+    <tr><td>Credits and links</td><td><code>history.txt</code> in each folder</td></tr>
+    <tr><td>Program, settings, log</td><td><code>%LOCALAPPDATA%\SpotlightSync</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>The last 30 photos of each screen are kept. Pictures you add to these folders yourself are never deleted.</p>
+
+  <h2>Privacy</h2>
+  <p>SpotlightSync sends HTTPS requests to the Microsoft servers that Windows Spotlight uses, with the
+  same information Windows sends: language, region, screen size and Windows version. With automatic updates,
+  it also asks github.com once a week for the latest release number. It opens no port and collects nothing.</p>
+
+  <h2>If something goes wrong</h2>
+  <p>Run <code>spotlight status</code>: it shows, for each screen, the current photo and why SpotlightSync may be
+  paused (group policy, energy saver, your choice in Settings). For more detail, <code>spotlight log</code> lists
+  the latest runs; a line marked <code>ERROR</code> describes the failure. When offline, roaming or on a metered
+  connection, nothing is downloaded and SpotlightSync tries again at the next trigger.</p>
+
+  <h2>Back to Windows Spotlight</h2>
+  <p>In daily mode, SpotlightSync replaces Windows Spotlight the next day. First run
+  <code>spotlight mode respect</code> (or <code>spotlight uninstall</code>), then choose
+  <strong>Windows spotlight</strong> in Settings &gt; Personalization &gt; Background and Lock screen.</p>
+
+  <h2>Uninstall</h2>
+  <p>To remove the scheduled task and the command:</p>
+  <pre><code>spotlight uninstall</code></pre>
+  <p>To also delete <code>%LOCALAPPDATA%\SpotlightSync</code> with its settings, state and log:</p>
+  <pre><code>spotlight uninstall --purge</code></pre>
+  <p>Either way, photos stay in <code>Pictures\Spotlight</code>.</p>
+</main>
+<script type="module">
+  // A copy button on every code block, like GitHub's.
+  const copyIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>';
+  const doneIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>';
+
+  // Screen readers do not reliably read a label change on the focused button, so the result goes to a live region.
+  const status = document.createElement('p');
+  status.className = 'sr-only';
+  status.setAttribute('role', 'status');
+  document.body.append(status);
+
+  for (const pre of document.querySelectorAll('pre')) {
+    const box = document.createElement('div');
+    box.className = 'code';
+    pre.before(box);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy';
+    button.title = 'Copy';
+    button.setAttribute('aria-label', 'Copy to clipboard');
+    button.innerHTML = copyIcon;
+    box.append(pre, button);
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+      } catch {
+        // Copy blocked: select the text so Ctrl+C works.
+        getSelection().selectAllChildren(pre);
+        return;
+      }
+      button.classList.add('done');
+      button.innerHTML = doneIcon;
+      button.title = 'Copied';
+      status.textContent = 'Copied to clipboard';
+      setTimeout(() => {
+        button.classList.remove('done');
+        button.innerHTML = copyIcon;
+        button.title = 'Copy';
+        status.textContent = '';
+      }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
