@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.2.1
+
+- `spotlight update` shows "Up to date" with a green check, and "Updated to" is green.
+- `spotlight mode` and `spotlight update` show the current setting in cyan, like the link to what's new.
+- In `spotlight help`, the commands, options and examples you type are in cyan; headings have no color.
+
 ## 4.2.0
 
 First public release.

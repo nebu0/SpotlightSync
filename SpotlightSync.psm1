@@ -1903,7 +1903,7 @@ function Invoke-CliMode {
     $other = if ($current -eq 'Respect') { 'daily' } else { 'respect' }
     Write-UiHeader 'mode'
     Write-UiLine
-    Write-UiField 'Mode' (Get-ModeDescription $current -Short) -Color 'Green'
+    Write-UiField 'Mode' (Get-ModeDescription $current -Short) -Color 'Cyan'
     Write-UiLine -Text '  ', (Get-ModeDescription $current) -Color '', ''
     Write-UiLine
     Write-UiLine -Text "  Switch with 'spotlight mode $other'." -Color 'DarkGray'
@@ -1942,7 +1942,7 @@ function Invoke-CliUpdateMode {
     $other = if ($current -eq 'Auto') { 'manual' } else { 'auto' }
     Write-UiHeader 'update'
     Write-UiLine
-    Write-UiField 'Updates' (Get-UpdateModeDescription $current -Short) -Color 'Green'
+    Write-UiField 'Updates' (Get-UpdateModeDescription $current -Short) -Color 'Cyan'
     Write-UiLine -Text '  ', (Get-UpdateModeDescription $current) -Color '', ''
     Write-UiLine
     Write-UiLine -Text "  Switch with 'spotlight update $other'." -Color 'DarkGray'
@@ -1960,7 +1960,7 @@ function Invoke-CliUpdate {
     Write-UiLine -Text "  Checking github.com/$($Script:Config.Repository)..." -Color 'DarkGray'
     $latest = Get-LatestVersion
     $updated = $latest -gt [version] $Script:Config.Version -and -not $Request.DryRun
-    if ($latest -le [version] $Script:Config.Version) { Write-UiStep "Up to date: $($Script:Config.Version) is the latest release" -Outcome Skipped }
+    if ($latest -le [version] $Script:Config.Version) { Write-UiStep "Up to date: $($Script:Config.Version) is the latest release" }
     elseif ($Request.DryRun) { Write-UiStep "Would update to $latest" -Outcome DryRun }
     else {
         Write-UiStep "Version $latest available"
@@ -1969,7 +1969,7 @@ function Invoke-CliUpdate {
     }
     Write-UiLine
     Write-UiLine -Text "Done in $(Format-Duration $watch.Elapsed)." -Color 'DarkGray'
-    if ($updated) { Write-UiLine -Text "What's new: https://github.com/$($Script:Config.Repository)/releases" -Color 'DarkGray' }
+    if ($updated) { Write-UiLine -Text "What's new: https://github.com/$($Script:Config.Repository)/releases" -Color 'Cyan' }
     0
 }
 
@@ -1987,7 +1987,7 @@ function Write-UiUpdateNotice {
         if ($noticed -gt $current) { return }
         if ($noticed -eq $current) {
             Write-UiLine
-            Write-UiLine -Text "Updated to $notice. What's new: https://github.com/$($Script:Config.Repository)/releases" -Color 'DarkGray'
+            Write-UiLine -Text "Updated to $notice. What's new: https://github.com/$($Script:Config.Repository)/releases" -Color 'Green'
         }
         Save-UpdateState @{ Notice = '' }
     } catch { Write-SpotlightLog "Update notice skipped: $($_.Exception.Message)" 'WARN' }
@@ -2080,9 +2080,12 @@ function Invoke-CliHelp {
     [OutputType([int])]
     param([Parameter(Mandatory)] $Request)
     Write-UiHeader
+    # What you type is in Cyan, as in the other calls to action. Headings stay uncolored.
+    $typed = @('Usage', 'Commands', 'Options', 'Examples')
+    $section = ''
     foreach ($line in Get-CliHelpText) {
-        if ($line -cmatch '^[A-Z][a-z ]*$') { Write-UiLine -Text $line -Color 'Yellow' }
-        elseif ($line -match '^(  \S.*?\s{2,})(\S.*)$') { Write-UiLine -Text $Matches[1], $Matches[2] -Color 'Green', '' }
+        if ($line -cmatch '^[A-Z][a-z ]*$') { $section = $line }
+        if ($typed -contains $section -and $line -match '^(\s+\S.*?)(\s{2,}\S.*)?$') { Write-UiLine -Text $Matches[1], ([string] $Matches[2]) -Color 'Cyan', '' }
         else { Write-UiLine -Text $line }
     }
     0

@@ -1,6 +1,6 @@
 ﻿@{
     RootModule           = 'SpotlightSync.psm1'
-    ModuleVersion        = '4.2.0'
+    ModuleVersion        = '4.2.1'
     GUID                 = '6c1f0d3e-8a52-4f4e-9b0c-2d7a5e3f9b41'
     Author               = 'Maxime Biedrzycki'
     Copyright            = '(c) 2026 Maxime Biedrzycki'
